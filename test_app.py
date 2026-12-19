@@ -1,31 +1,10 @@
 import unittest
 
-from app import create_app
+from testing_utils import ApiTestCase, make_test_app, dispose_test_app
 from models import db, Student
 
 
-def make_test_app():
-    return create_app({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "SECRET_KEY": "testing-only-secret",
-        "JWT_SECRET_KEY": "testing-only-jwt-secret-not-for-production"
-    })
-
-
-class TestApplication(unittest.TestCase):
-
-    def setUp(self):
-        self.app = make_test_app()
-        self.client = self.app.test_client()
-
-        with self.app.app_context():
-            db.create_all()
-
-    def tearDown(self):
-        with self.app.app_context():
-            db.session.remove()
-            db.drop_all()
+class TestApplication(ApiTestCase):
 
     def test_index(self):
         response = self.client.get("/")
@@ -67,11 +46,11 @@ class TestApplication(unittest.TestCase):
             self.assertEqual(Student.query.count(), 1)
 
         other_app = make_test_app()
+        self.addCleanup(dispose_test_app, other_app)
 
         with other_app.app_context():
             db.create_all()
             self.assertEqual(Student.query.count(), 0)
-            db.drop_all()
 
 
 if __name__ == "__main__":

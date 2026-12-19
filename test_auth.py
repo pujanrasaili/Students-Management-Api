@@ -2,23 +2,11 @@ import unittest
 
 from werkzeug.security import check_password_hash
 
-from test_app import make_test_app
+from testing_utils import ApiTestCase
 from models import db, User
 
 
-class TestAuthentication(unittest.TestCase):
-
-    def setUp(self):
-        self.app = make_test_app()
-        self.client = self.app.test_client()
-
-        with self.app.app_context():
-            db.create_all()
-
-    def tearDown(self):
-        with self.app.app_context():
-            db.session.remove()
-            db.drop_all()
+class TestAuthentication(ApiTestCase):
 
     def register(self, username="testuser", password="TestPassword123"):
         return self.client.post("/api/register", json={
