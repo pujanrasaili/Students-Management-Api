@@ -4,6 +4,7 @@ from flask_jwt_extended import create_access_token
 from sqlalchemy.exc import IntegrityError
 
 from models import db, User
+from token_identity import account_fingerprint
 from rate_limiter import limiter
 
 
@@ -80,7 +81,10 @@ def login():
     if not user or not check_password_hash(user.password, password):
         return jsonify({"message": "Invalid credentials"}), 401
 
-    token = create_access_token(identity=user.username)
+    token = create_access_token(
+        identity=user.username,
+        additional_claims={"account": account_fingerprint(user)}
+    )
 
     return jsonify({
         "token": token,

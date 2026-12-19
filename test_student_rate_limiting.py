@@ -2,6 +2,7 @@ import unittest
 
 from app import create_app
 from models import db, User
+from token_identity import account_fingerprint
 from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash
 from testing_utils import dispose_test_app
@@ -35,7 +36,12 @@ class TestStudentRateLimiting(unittest.TestCase):
             db.session.commit()
 
             self.tokens = {
-                role: create_access_token(identity=role)
+                role: create_access_token(
+                    identity=role,
+                    additional_claims={"account": account_fingerprint(
+                        User.query.filter_by(username=role).one()
+                    )}
+                )
                 for role in ("admin", "reader", "pending")
             }
 
