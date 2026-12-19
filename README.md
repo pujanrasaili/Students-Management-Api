@@ -248,9 +248,9 @@ Run the API test suite:
 
     python -B -m unittest discover -v
 
-The test suite contains 44 tests covering application initialization,
+The test suite contains 52 tests covering application initialization,
 authentication, student validation, duplicate records, database
-rollbacks and pagination.
+rollbacks, pagination, student operations, search and statistics.
 
 Tests use isolated in-memory SQLite databases.
 
