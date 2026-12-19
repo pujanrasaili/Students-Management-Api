@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
 from models import db, Student
+from student_validation import validate_student_data
 
 students_bp = Blueprint('students', __name__)
 
@@ -30,7 +31,9 @@ def get_student(id):
 @students_bp.route('/api/students', methods=['POST'])
 @jwt_required()
 def add_student():
-    data = request.get_json()
+    data, error = validate_student_data(request.get_json(silent=True))
+    if error:
+        return jsonify({"message": error}), 400
     if Student.query.filter_by(student_id=data['student_id']).first():
         return jsonify({'message': 'Student ID already exists'}), 400
     student = Student(**data)
@@ -42,7 +45,11 @@ def add_student():
 @jwt_required()
 def update_student(id):
     student = Student.query.get_or_404(id)
-    data = request.get_json()
+    data, error = validate_student_data(
+        request.get_json(silent=True), partial=True
+    )
+    if error:
+        return jsonify({"message": error}), 400
     for key, value in data.items():
         setattr(student, key, value)
     db.session.commit()

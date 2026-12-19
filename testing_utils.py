@@ -28,3 +28,47 @@ class ApiTestCase(unittest.TestCase):
 
         with self.app.app_context():
             db.create_all()
+
+
+def student_payload(**changes):
+    data = {
+        "student_id": "TEST001",
+        "first_name": "Test",
+        "last_name": "Student",
+        "email": "student@example.com",
+        "course": "Software Engineering",
+        "year": 2,
+        "gpa": 3.5
+    }
+
+    data.update(changes)
+    return data
+
+
+class StudentApiTestCase(ApiTestCase):
+
+    def setUp(self):
+        super().setUp()
+
+        credentials = {
+            "username": "testuser",
+            "password": "TestPassword123"
+        }
+
+        registration = self.client.post(
+            "/api/register", json=credentials
+        )
+        self.assertEqual(registration.status_code, 201)
+
+        login = self.client.post("/api/login", json=credentials)
+        self.assertEqual(login.status_code, 200)
+
+        token = login.get_json()["token"]
+        self.headers = {"Authorization": f"Bearer {token}"}
+
+    def add_student(self, **changes):
+        return self.client.post(
+            "/api/students",
+            json=student_payload(**changes),
+            headers=self.headers
+        )
