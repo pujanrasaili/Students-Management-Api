@@ -6,6 +6,7 @@ from config import Config
 from models import db
 from auth import auth_bp
 from routes import students_bp
+from admin_commands import register_admin_commands
 
 
 def create_app(config_overrides=None):
@@ -35,6 +36,7 @@ def create_app(config_overrides=None):
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(students_bp)
+    register_admin_commands(app)
 
     @app.route("/")
     def index():

@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required
+from access_control import student_access_required
 from sqlalchemy.exc import IntegrityError
 
 from models import db, Student
@@ -43,7 +43,7 @@ def commit_student_changes():
 
 
 @students_bp.route("/api/students", methods=["GET"])
-@jwt_required()
+@student_access_required("admin", "reader")
 def get_students():
     search = request.args.get("search", "")
     course = request.args.get("course", "")
@@ -91,14 +91,14 @@ def get_students():
 
 
 @students_bp.route("/api/students/<int:id>", methods=["GET"])
-@jwt_required()
+@student_access_required("admin", "reader")
 def get_student(id):
     student = db.get_or_404(Student, id)
     return jsonify(student.to_dict()), 200
 
 
 @students_bp.route("/api/students", methods=["POST"])
-@jwt_required()
+@student_access_required("admin")
 def add_student():
     data, error = validate_student_data(request.get_json(silent=True))
 
@@ -125,7 +125,7 @@ def add_student():
 
 
 @students_bp.route("/api/students/<int:id>", methods=["PUT"])
-@jwt_required()
+@student_access_required("admin")
 def update_student(id):
     student = db.get_or_404(Student, id)
 
@@ -156,7 +156,7 @@ def update_student(id):
 
 
 @students_bp.route("/api/students/<int:id>", methods=["DELETE"])
-@jwt_required()
+@student_access_required("admin")
 def delete_student(id):
     student = db.get_or_404(Student, id)
     db.session.delete(student)
@@ -170,7 +170,7 @@ def delete_student(id):
 
 
 @students_bp.route("/api/students/stats", methods=["GET"])
-@jwt_required()
+@student_access_required("admin", "reader")
 def get_stats():
     total = Student.query.count()
     avg_gpa = db.session.query(db.func.avg(Student.gpa)).scalar() or 0

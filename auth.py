@@ -51,7 +51,8 @@ def register():
 
     user = User(
         username=username,
-        password=generate_password_hash(password)
+        password=generate_password_hash(password),
+        role="pending"
     )
 
     try:

@@ -88,7 +88,7 @@ class TestAuthentication(ApiTestCase):
             "Authorization": f"Bearer {token}"
         })
 
-        self.assertEqual(protected.status_code, 200)
+        self.assertEqual(protected.status_code, 403)
 
     def test_incorrect_password(self):
         self.register()

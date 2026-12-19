@@ -1,7 +1,7 @@
 import unittest
 
 from app import create_app
-from models import db
+from models import db, User
 
 
 def make_test_app():
@@ -59,6 +59,11 @@ class StudentApiTestCase(ApiTestCase):
             "/api/register", json=credentials
         )
         self.assertEqual(registration.status_code, 201)
+
+        with self.app.app_context():
+            user = User.query.filter_by(username="testuser").one()
+            user.role = "admin"
+            db.session.commit()
 
         login = self.client.post("/api/login", json=credentials)
         self.assertEqual(login.status_code, 200)
