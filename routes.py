@@ -59,11 +59,34 @@ def get_students():
     if course:
         query = query.filter(Student.course.ilike(f"%{course}%"))
 
-    students = query.all()
+    try:
+        page = int(request.args.get("page", "1"))
+        per_page = int(request.args.get("per_page", "20"))
+    except ValueError:
+        return jsonify({
+            "message": "Page and per_page must be integers"
+        }), 400
+
+    if not 1 <= page <= 1000000:
+        return jsonify({"message": "Invalid page number"}), 400
+
+    if not 1 <= per_page <= 100:
+        return jsonify({"message": "Invalid page size"}), 400
+
+    pagination = query.order_by(Student.id.asc()).paginate(
+        page=page,
+        per_page=per_page,
+        error_out=False
+    )
 
     return jsonify({
-        "students": [s.to_dict() for s in students],
-        "total": len(students)
+        "students": [student.to_dict() for student in pagination.items],
+        "total": pagination.total,
+        "page": pagination.page,
+        "per_page": pagination.per_page,
+        "pages": pagination.pages,
+        "has_next": pagination.has_next,
+        "has_prev": pagination.has_prev
     }), 200
 
 
