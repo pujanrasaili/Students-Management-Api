@@ -12,6 +12,7 @@ from admin_commands import register_admin_commands
 def create_app(config_overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config.update(Config.load())
 
     if config_overrides:
         app.config.update(config_overrides)
@@ -68,4 +69,4 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
 
-    app.run(debug=True)
+    app.run(debug=False)
