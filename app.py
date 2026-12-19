@@ -3,6 +3,7 @@ from flask_jwt_extended import JWTManager
 from flasgger import Swagger
 
 from config import Config
+from rate_limiter import limiter
 from models import db
 from auth import auth_bp
 from routes import students_bp
@@ -19,6 +20,7 @@ def create_app(config_overrides=None):
 
     db.init_app(app)
     JWTManager(app)
+    limiter.init_app(app)
 
     swagger_config = {
         "headers": [],
@@ -54,6 +56,10 @@ def create_app(config_overrides=None):
                 "stats": "GET /api/students/stats"
             }
         })
+
+    @app.errorhandler(429)
+    def rate_limit_exceeded(error):
+        return jsonify({"message": "Too many requests. Try again later."}), 429
 
     @app.errorhandler(404)
     def not_found(error):

@@ -7,6 +7,7 @@ from models import db, User
 def make_test_app():
     return create_app({
         "TESTING": True,
+        "RATELIMIT_ENABLED": False,
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
         "SECRET_KEY": "testing-only-secret",
         "JWT_SECRET_KEY": "testing-only-jwt-secret-not-for-production"

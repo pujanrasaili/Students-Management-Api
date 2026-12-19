@@ -4,6 +4,7 @@ from flask_jwt_extended import create_access_token
 from sqlalchemy.exc import IntegrityError
 
 from models import db, User
+from rate_limiter import limiter
 
 
 auth_bp = Blueprint("auth", __name__)
@@ -40,6 +41,7 @@ def read_credentials(registration=False):
 
 
 @auth_bp.route("/api/register", methods=["POST"])
+@limiter.limit("3 per minute")
 def register():
     username, password, error = read_credentials(registration=True)
 
@@ -66,6 +68,7 @@ def register():
 
 
 @auth_bp.route("/api/login", methods=["POST"])
+@limiter.limit("5 per minute")
 def login():
     username, password, error = read_credentials()
 
