@@ -229,3 +229,38 @@ Bedfordshire University — Software Engineering
 ## License
 
 This project is for academic and portfolio purposes.
+
+## Pagination and Validation
+
+Student listings support pagination:
+
+    GET /api/students?page=1&per_page=20
+
+The default page size is 20 and the maximum is 100.
+
+Student records are validated before creation or modification.
+Duplicate student IDs and email addresses are rejected.
+Registration requires a password of at least eight characters.
+
+## Automated Testing
+
+Run the API test suite:
+
+    python -B -m unittest discover -v
+
+The test suite contains 44 tests covering application initialization,
+authentication, student validation, duplicate records, database
+rollbacks and pagination.
+
+Tests use isolated in-memory SQLite databases.
+
+GitHub Actions runs the tests on Windows and Linux.
+
+## Deployment Limitations
+
+This application is an academic demonstration. Public registration
+and student record access still require a proper authorization policy
+before production deployment.
+
+Do not store real student records or deploy the development server
+as a production service.
