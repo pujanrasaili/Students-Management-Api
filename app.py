@@ -46,7 +46,7 @@ def create_app(config_overrides=None):
         return jsonify({
             "message": "Student Management API",
             "author": "Pujan Rasaili | University of Bedfordshire",
-            "version": "1.0",
+            "version": "1.1.0",
             "docs": "/docs",
             "endpoints": {
                 "register": "POST /api/register",

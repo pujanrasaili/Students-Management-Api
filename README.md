@@ -5,6 +5,8 @@
 ![Database](https://img.shields.io/badge/Database-SQLite-blue)
 [![Python API Tests](https://github.com/pujanrasaili/Students-Management-Api/actions/workflows/python-tests.yml/badge.svg)](https://github.com/pujanrasaili/Students-Management-Api/actions/workflows/python-tests.yml)
 
+**Version: 1.1.0**
+
 A RESTful API developed with Python and Flask for managing student records.
 Built as an academic and software engineering portfolio project, it
 demonstrates authentication, authorization, database management,
@@ -23,7 +25,7 @@ input validation, API security and automated testing.
 - API rate limiting with HTTP 429 responses
 - Environment-based configuration
 - Interactive Swagger documentation
-- 85 automated tests
+- 91 automated tests
 - GitHub Actions workflow for Windows and Linux
 
 ## Technology Stack
@@ -214,6 +216,10 @@ Authorization: Bearer YOUR_ACCESS_TOKEN
 
 Access tokens expire after one hour.
 
+Tokens are bound to account credentials. Password changes and
+account recreation invalidate previous tokens. Legacy tokens
+require users to log in again.
+
 ## API Endpoints
 
 | Method | Endpoint | Access | Rate limit |
@@ -346,7 +352,7 @@ Run the complete test suite:
 python -B -m unittest discover -v
 ```
 
-The project contains 85 automated tests covering:
+The project contains 91 automated tests covering:
 
 - Application initialization
 - Authentication and registration
@@ -361,6 +367,7 @@ The project contains 85 automated tests covering:
 - Environment configuration
 - Authentication rate limiting
 - Student endpoint rate limiting
+- JWT account identity and token invalidation
 
 Tests use isolated in-memory SQLite databases and do not require
 a production database.
