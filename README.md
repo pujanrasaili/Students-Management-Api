@@ -1,266 +1,413 @@
 # Student Management REST API
 
-A professional REST API built with **Python Flask** for managing student records at Bedfordshire University. Features JWT authentication, full CRUD operations, search/filter capabilities, and auto-generated Swagger documentation.
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![Flask](https://img.shields.io/badge/Flask-3.1.0-blue)
+![Database](https://img.shields.io/badge/Database-SQLite-blue)
+[![Python API Tests](https://github.com/pujanrasaili/Students-Management-Api/actions/workflows/python-tests.yml/badge.svg)](https://github.com/pujanrasaili/Students-Management-Api/actions/workflows/python-tests.yml)
 
----
+A RESTful API developed with Python and Flask for managing student records.
+Built as an academic and software engineering portfolio project, it
+demonstrates authentication, authorization, database management,
+input validation, API security and automated testing.
 
 ## Features
 
-- **Full REST API** — GET, POST, PUT, DELETE for student records
-- **JWT Authentication** — Secure login with password hashing
-- **Search & Filter** — Search students by name, ID, or course
-- **Statistics Endpoint** — Total students, average GPA, students per course
-- **Swagger UI Docs** — Auto-generated API documentation at `/docs`
-- **SQLite Database** — Lightweight, zero-config database
-- **Professional Error Handling** — Clean JSON error responses
+- Student CRUD operations
+- JWT authentication with password hashing
+- Role-based access control
+- Administrator account management through CLI commands
+- Student search, course filtering and pagination
+- Student statistics and GPA aggregation
+- Request validation and duplicate record detection
+- Database transaction rollback and error handling
+- API rate limiting with HTTP 429 responses
+- Environment-based configuration
+- Interactive Swagger documentation
+- 85 automated tests
+- GitHub Actions workflow for Windows and Linux
 
----
-
-## Tech Stack
+## Technology Stack
 
 | Technology | Purpose |
-|------------|---------|
-| Python + Flask | Web framework |
-| Flask-SQLAlchemy | ORM & database management |
-| Flask-JWT-Extended | JWT authentication |
+|---|---|
+| Python 3.13 | Programming language |
+| Flask | REST API framework |
+| Flask-SQLAlchemy | Database ORM |
+| Flask-JWT-Extended | Token authentication |
+| Flask-Limiter | API rate limiting |
 | Werkzeug | Password hashing |
-| Flasgger | Swagger UI documentation |
+| Flasgger | API documentation |
 | SQLite | Database |
-
----
+| unittest | Automated testing |
+| GitHub Actions | Continuous integration |
 
 ## Project Structure
 
-```
+```text
 student-management-api/
-│
-├── app.py              # Main application entry point
-├── config.py           # Configuration (DB, JWT, secret keys)
-├── models.py           # Database models (User, Student)
-├── auth.py             # Authentication routes (register, login)
-├── routes.py           # Student CRUD routes
-├── requirements.txt    # Python dependencies
-├── .gitignore          # Git ignore rules
-└── README.md           # Project documentation
+??? app.py
+??? config.py
+??? models.py
+??? auth.py
+??? routes.py
+??? access_control.py
+??? admin_commands.py
+??? student_validation.py
+??? rate_limiter.py
+??? testing_utils.py
+??? test_*.py
+??? templates/
+??? .github/workflows/
+??? .env.example
+??? .gitignore
+??? requirements.txt
+??? README.md
 ```
 
----
+## Installation
 
-## Installation & Setup
+Clone the repository:
 
-### 1. Clone the repository
 ```bash
 git clone https://github.com/pujanrasaili/Students-Management-Api.git
 cd Students-Management-Api
 ```
 
-### 2. Create a virtual environment
+Create a virtual environment:
+
 ```bash
 python -m venv venv
+```
 
-# Windows
-venv\Scripts\activate
+Activate on Windows PowerShell:
 
-# macOS/Linux
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Activate on Linux or macOS:
+
+```bash
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+Install dependencies:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. Run the application
+Start the development server:
+
 ```bash
 python app.py
 ```
 
-The API will be running at `http://127.0.0.1:5000`
+The application initializes its SQLite database automatically.
 
----
+- API: http://127.0.0.1:5000
+- Swagger UI: http://127.0.0.1:5000/docs
+- API specification: http://127.0.0.1:5000/apispec.json
 
-## 📖 API Documentation
+## Configuration
 
-Once running, visit **[http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs)** for the interactive Swagger UI.
+| Environment variable | Purpose | Default |
+|---|---|---|
+| SECRET_KEY | Flask application secret | Random key |
+| JWT_SECRET_KEY | JWT signing secret | Random key |
+| DATABASE_URL | Database connection | sqlite:///students.db |
+| RATELIMIT_STORAGE_URI | Rate-limit storage | memory:// |
 
----
+Generate independent persistent secrets in PowerShell:
+
+```powershell
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+$env:JWT_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Generate secrets before starting the application.
+Keep production secrets outside version control.
+
+Random fallback secrets are suitable for local development but invalidate
+existing tokens after application restarts.
+
+The .env.example file documents available settings.
+Automatic loading of .env files is not configured.
+
+## Account Administration
+
+Create the initial administrator:
+
+```bash
+python -m flask --app app create-admin administrator
+```
+
+The command prompts for a password securely.
+
+Public registration creates pending accounts without student access.
+
+Assign read-only access to an existing user:
+
+```bash
+python -m flask --app app set-user-role demo_reader reader
+```
+
+Revoke student access:
+
+```bash
+python -m flask --app app set-user-role demo_reader pending
+```
+
+Administrative CLI commands should only be available to trusted operators.
+
+## Role Permissions
+
+| Operation | Pending | Reader | Admin |
+|---|---|---|---|
+| Login | Yes | Yes | Yes |
+| List students | No | Yes | Yes |
+| View student | No | Yes | Yes |
+| View statistics | No | Yes | Yes |
+| Create student | No | No | Yes |
+| Update student | No | No | Yes |
+| Delete student | No | No | Yes |
+
+Permissions are checked against the current database role on each
+protected request.
 
 ## Authentication
 
-All student endpoints require a valid JWT token. Follow these steps:
+Register a new account:
 
-### Step 1 — Register a user
 ```http
 POST /api/register
 Content-Type: application/json
 
 {
-  "username": "admin",
-  "password": "yourpassword"
+  "username": "demo_reader",
+  "password": "ExamplePassword123"
 }
 ```
 
-### Step 2 — Login to get a token
+An administrator must assign an appropriate role before the account
+can access student records.
+
+Login:
+
 ```http
 POST /api/login
 Content-Type: application/json
 
 {
-  "username": "admin",
-  "password": "yourpassword"
+  "username": "demo_reader",
+  "password": "ExamplePassword123"
 }
 ```
 
-**Response:**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "message": "Login successful"
-}
-```
+The response contains a JWT access token.
 
-### Step 3 — Use the token in requests
+Use the token in protected requests:
+
 ```http
-Authorization: Bearer <your_token>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
----
+Access tokens expire after one hour.
 
-## 📡 API Endpoints
+## API Endpoints
 
-### Auth
+| Method | Endpoint | Access | Rate limit |
+|---|---|---|---|
+| POST | /api/register | Public | 3/min |
+| POST | /api/login | Public | 5/min |
+| GET | /api/students | Reader, Admin | 120/min |
+| GET | /api/students/{id} | Reader, Admin | 120/min |
+| POST | /api/students | Admin | 30/min |
+| PUT | /api/students/{id} | Admin | 30/min |
+| DELETE | /api/students/{id} | Admin | 30/min |
+| GET | /api/students/stats | Reader, Admin | 60/min |
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/register` | Register a new user |
-| `POST` | `/api/login` | Login and receive JWT token |
+Rate limits apply per client IP and operation.
 
-### Students *(requires JWT)*
+## Example Requests
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/students` | Get all students (supports search & filter) |
-| `POST` | `/api/students` | Add a new student |
-| `GET` | `/api/students/<id>` | Get a specific student by ID |
-| `PUT` | `/api/students/<id>` | Update a student |
-| `DELETE` | `/api/students/<id>` | Delete a student |
-| `GET` | `/api/students/stats` | Get statistics (total, avg GPA, per course) |
+### Create a Student
 
----
-
-## 📝 Example Requests
-
-### Add a student
 ```http
 POST /api/students
-Authorization: Bearer <token>
+Authorization: Bearer YOUR_ADMIN_TOKEN
 Content-Type: application/json
 
 {
-  "student_id": "BED001",
-  "first_name": "Pujan",
-  "last_name": "Rasaili",
-  "email": "pujan@beds.ac.uk",
+  "student_id": "STU001",
+  "first_name": "Alex",
+  "last_name": "Taylor",
+  "email": "alex@example.com",
   "course": "Software Engineering",
   "year": 2,
   "gpa": 3.8
 }
 ```
 
-### Search students
+### Search and Filter
+
 ```http
-GET /api/students?search=pujan&course=Software
-Authorization: Bearer <token>
+GET /api/students?search=Alex&course=Software
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-### Get statistics
+### Pagination
+
+```http
+GET /api/students?page=1&per_page=20
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+| Parameter | Default | Allowed range |
+|---|---|---|
+| page | 1 | 1-1000000 |
+| per_page | 20 | 1-100 |
+
+Paginated responses include:
+
+- students
+- total
+- page
+- per_page
+- pages
+- has_next
+- has_prev
+
+Results are ordered by database ID.
+
+### Student Statistics
+
 ```http
 GET /api/students/stats
-Authorization: Bearer <token>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-**Response:**
+Example response:
+
 ```json
 {
-  "total_students": 42,
-  "average_gpa": 3.45,
+  "total_students": 3,
+  "average_gpa": 3.5,
   "students_per_course": {
-    "Software Engineering": 15,
-    "Computer Science": 12,
-    "Data Science": 10,
-    "Cybersecurity": 5
+    "Software Engineering": 2,
+    "Computer Science": 1
   }
 }
 ```
 
----
-
 ## Data Models
 
 ### User
-| Field | Type | Notes |
-|-------|------|-------|
+
+| Field | Type | Description |
+|---|---|---|
 | id | Integer | Primary key |
-| username | String(80) | Unique |
-| password | String(200) | Hashed |
-| role | String(20) | Default: 'admin' |
+| username | String(80) | Unique username |
+| password | String(200) | Password hash |
+| role | String(20) | Defaults to pending |
 
 ### Student
-| Field | Type | Notes |
-|-------|------|-------|
+
+| Field | Type | Description |
+|---|---|---|
 | id | Integer | Primary key |
-| student_id | String(20) | Unique |
+| student_id | String(20) | Unique student identifier |
 | first_name | String(50) | Required |
 | last_name | String(50) | Required |
-| email | String(100) | Unique |
+| email | String(100) | Unique email address |
 | course | String(100) | Required |
-| year | Integer | Required |
-| gpa | Float | Default: 0.0 |
+| year | Integer | Academic year |
+| gpa | Float | Defaults to 0.0 |
 
----
+## Error Handling
+
+| Status | Meaning |
+|---|---|
+| 200 | Successful request |
+| 201 | Resource created |
+| 400 | Invalid input or duplicate record |
+| 401 | Missing or invalid authentication |
+| 403 | Insufficient permissions |
+| 404 | Resource not found |
+| 429 | Rate limit exceeded |
+
+Rate-limited responses include a Retry-After header.
+
+## Automated Testing
+
+Run the complete test suite:
+
+```bash
+python -B -m unittest discover -v
+```
+
+The project contains 85 automated tests covering:
+
+- Application initialization
+- Authentication and registration
+- Student input validation
+- Duplicate record handling
+- Database transaction rollback
+- Pagination and filtering
+- Student CRUD operations
+- Statistics
+- Role-based authorization
+- Administrator CLI commands
+- Environment configuration
+- Authentication rate limiting
+- Student endpoint rate limiting
+
+Tests use isolated in-memory SQLite databases and do not require
+a production database.
+
+Check dependency compatibility:
+
+```bash
+python -m pip check
+```
+
+## Continuous Integration
+
+The GitHub Actions workflow is configured to execute the test suite
+on Windows and Ubuntu using Python 3.13.
+
+The workflow runs on pushes, pull requests and manual dispatches.
+
+## Security and Deployment Limitations
+
+This project is intended for academic and portfolio purposes.
+
+Before production deployment:
+
+- Configure persistent, independent secret keys.
+- Review administrator privileges in existing databases.
+- Use HTTPS and a production WSGI server.
+- Configure shared rate-limit storage, such as Redis.
+- Install the appropriate storage dependencies.
+- Configure trusted reverse proxies correctly.
+- Implement database backups and migration management.
+- Review privacy and data protection requirements.
+- Perform additional security and deployment testing.
+
+In-memory rate limits are not shared across application workers.
+IP-based limits alone do not prevent distributed attacks.
+
+Do not store real student records in demonstration environments.
 
 ## Author
 
 **Pujan Rasaili**
-Bedfordshire University — Software Engineering
 
----
+BSc (Hons) Software Engineering
+University of Bedfordshire
 
-## License
+GitHub: https://github.com/pujanrasaili
 
-This project is for academic and portfolio purposes.
+## Project Purpose
 
-## Pagination and Validation
-
-Student listings support pagination:
-
-    GET /api/students?page=1&per_page=20
-
-The default page size is 20 and the maximum is 100.
-
-Student records are validated before creation or modification.
-Duplicate student IDs and email addresses are rejected.
-Registration requires a password of at least eight characters.
-
-## Automated Testing
-
-Run the API test suite:
-
-    python -B -m unittest discover -v
-
-The test suite contains 52 tests covering application initialization,
-authentication, student validation, duplicate records, database
-rollbacks, pagination, student operations, search and statistics.
-
-Tests use isolated in-memory SQLite databases.
-
-GitHub Actions runs the tests on Windows and Linux.
-
-## Deployment Limitations
-
-This application is an academic demonstration. Public registration
-and student record access still require a proper authorization policy
-before production deployment.
-
-Do not store real student records or deploy the development server
-as a production service.
+Developed for academic learning and professional portfolio demonstration.
