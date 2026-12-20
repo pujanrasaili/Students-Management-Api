@@ -408,10 +408,7 @@ Do not store real student records in demonstration environments.
 
 ## Author
 
-**Pujan Rasaili**
-
-BSc (Hons) Software Engineering
-University of Bedfordshire
+Pujan Rasaili
 
 GitHub: https://github.com/pujanrasaili
 
