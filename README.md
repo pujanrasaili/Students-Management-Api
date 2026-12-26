@@ -25,7 +25,7 @@ input validation, API security and automated testing.
 - API rate limiting with HTTP 429 responses
 - Environment-based configuration
 - Interactive Swagger documentation
-- 91 automated tests
+- 102 automated tests
 - GitHub Actions workflow for Windows and Linux
 
 ## Technology Stack
@@ -262,6 +262,8 @@ GET /api/students?search=Alex&course=Software
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
+Search and course filters perform case-insensitive literal substring matching. SQL wildcard characters are treated as ordinary text.
+
 ### Pagination
 
 ```http
@@ -342,6 +344,8 @@ Example response:
 | 404 | Resource not found |
 | 429 | Rate limit exceeded |
 
+Student database IDs outside the supported SQLite integer range return HTTP 404.
+
 Rate-limited responses include a Retry-After header.
 
 ## Automated Testing
@@ -352,7 +356,7 @@ Run the complete test suite:
 python -B -m unittest discover -v
 ```
 
-The project contains 91 automated tests covering:
+The project contains 102 automated tests covering:
 
 - Application initialization
 - Authentication and registration

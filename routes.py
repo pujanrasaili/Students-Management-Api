@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, abort
 from access_control import student_access_required
 from rate_limiter import limiter
 from sqlalchemy.exc import IntegrityError
@@ -8,6 +8,14 @@ from student_validation import validate_student_data
 
 
 students_bp = Blueprint("students", __name__)
+
+
+def get_student_or_404(student_id):
+    # SQLite INTEGER values use signed 64-bit storage.
+    if not 1 <= student_id <= 2**63 - 1:
+        abort(404)
+
+    return db.get_or_404(Student, student_id)
 
 
 def find_student_conflict(data, exclude_id=None):
@@ -53,13 +61,13 @@ def get_students():
 
     if search:
         query = query.filter(
-            (Student.first_name.ilike(f"%{search}%")) |
-            (Student.last_name.ilike(f"%{search}%")) |
-            (Student.student_id.ilike(f"%{search}%"))
+            (Student.first_name.icontains(search, autoescape=True)) |
+            (Student.last_name.icontains(search, autoescape=True)) |
+            (Student.student_id.icontains(search, autoescape=True))
         )
 
     if course:
-        query = query.filter(Student.course.ilike(f"%{course}%"))
+        query = query.filter(Student.course.icontains(course, autoescape=True))
 
     try:
         page = int(request.args.get("page", "1"))
@@ -96,7 +104,7 @@ def get_students():
 @student_access_required("admin", "reader")
 @limiter.limit("120 per minute")
 def get_student(id):
-    student = db.get_or_404(Student, id)
+    student = get_student_or_404(id)
     return jsonify(student.to_dict()), 200
 
 
@@ -132,7 +140,7 @@ def add_student():
 @student_access_required("admin")
 @limiter.limit("30 per minute")
 def update_student(id):
-    student = db.get_or_404(Student, id)
+    student = get_student_or_404(id)
 
     data, error = validate_student_data(
         request.get_json(silent=True), partial=True
@@ -164,7 +172,7 @@ def update_student(id):
 @student_access_required("admin")
 @limiter.limit("30 per minute")
 def delete_student(id):
-    student = db.get_or_404(Student, id)
+    student = get_student_or_404(id)
     db.session.delete(student)
 
     failure = commit_student_changes()
